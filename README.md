@@ -13,12 +13,15 @@ Each time you run it:
 1. **Asks to close Claude for a moment.** The app keeps your groups in memory and would overwrite the changes otherwise. Any chat that is still working will stop, so run it when nothing is in progress.
 2. **Makes a backup** of your chat lists and app settings in `%USERPROFILE%\ClaudeChatSync\backups` (the last 15 runs are kept).
 3. **Syncs chats.** Every chat appears in every account. If a chat differs between accounts, the newest version wins. A chat you deleted in one account is deleted in all of them.
-4. **Syncs groups** from the account you were just using:
-   - groups you created are added everywhere, in the same order
-   - chats are filed into the same groups
+4. **Syncs groups.** It looks at what you changed in each account since the last sync and combines the changes:
+   - groups you created are added everywhere
    - groups you renamed or deleted are renamed or deleted everywhere
-   - groups that exist only in another account are kept (they go last)
+   - chats you filed, moved or took out of a group follow everywhere
+   - every account ends up with the same groups, in the order of the account you were using
+   - if two accounts changed the same chat differently, the account you were using wins
 5. **Opens Claude again.** Switch accounts, and your chats and groups are there.
+
+Forgot to run it before switching? Run it after: changes made in the account you left are still picked up.
 
 Your conversations themselves are not copied: they are already stored once on your PC and shared by every account. This tool only syncs the chat *lists* and *groups* that point to them.
 
@@ -35,6 +38,8 @@ Options (run from a terminal):
 | `sync-claude-chats.cmd -Yes` | Sync without asking before closing Claude |
 
 The first time, run it with `-DryRun` to see what it would do.
+
+Windows may warn you the first time you run a `.cmd` file downloaded from the internet ("Windows protected your PC"). Read the file first if you like: it is plain text. Then choose **More info** → **Run anyway**, or right-click the file → **Properties** → tick **Unblock**.
 
 ## Requirements
 
@@ -60,8 +65,9 @@ To restore:
 ## Limitations and risks
 
 - **It relies on undocumented app files.** The chat list and group formats are internal to the Claude desktop app and can change in any update without notice. If that happens the tool may stop working or show an error. It always makes a backup first and never writes a settings file that isn't valid JSON.
-- **Groups are matched by name.** Two groups with the same name in one account are treated as one.
-- **Rename and delete tracking starts after the first run.** The tool remembers what each account's groups looked like after the last sync, in `%USERPROFILE%\ClaudeChatSync\state.json`, to spot renames and deletions.
+- **Groups are matched by name across accounts.** Two groups with the same name in one account are merged into one.
+- **Change tracking starts after the first run.** The tool remembers what each account's groups looked like after the last sync, in `%USERPROFILE%\ClaudeChatSync\state.json`, to tell what you changed since. The first run has nothing to compare with, so it combines the groups of all accounts and deletes nothing.
+- **A deleted chat is deleted in every account.** Its conversation file is not touched, and the backups keep the chat list as it was.
 - **It syncs one PC only.** It does not move chats between computers.
 - **Check the terms that apply to you.** Make sure your use of more than one account follows Anthropic's terms and your organization's policies.
 
