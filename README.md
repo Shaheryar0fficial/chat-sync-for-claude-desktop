@@ -35,7 +35,7 @@ Options (run from a terminal):
 |---|---|
 | `sync-claude-chats.cmd` | Sync (asks before closing Claude) |
 | `sync-claude-chats.cmd -DryRun` | Show what would change, change nothing, leave Claude open |
-| `sync-claude-chats.cmd -Yes` | Sync without asking before closing Claude |
+| `sync-claude-chats.cmd -Yes` | Sync without asking before closing Claude (the window still waits for a key at the end) |
 
 The first time, run it with `-DryRun` to see what it would do.
 
@@ -66,6 +66,9 @@ To restore:
 
 - **It relies on undocumented app files.** The chat list and group formats are internal to the Claude desktop app and can change in any update without notice. If that happens the tool may stop working or show an error. It always makes a backup first and never writes a settings file that isn't valid JSON.
 - **Groups are matched by name across accounts.** Two groups with the same name in one account are merged into one.
+- **The same group renamed differently in two accounts keeps one of the two names**, not always the one from the account you were using. Its chats stay in it; rename it again if needed.
+- **Group order follows the account you were using.** If you reorder groups in one account and switch without running the tool, that new order is not kept.
+- **Pinned chats are not synced.** Each account keeps its own pins.
 - **Change tracking starts after the first run.** The tool remembers what each account's groups looked like after the last sync, in `%USERPROFILE%\ClaudeChatSync\state.json`, to tell what you changed since. The first run has nothing to compare with, so it combines the groups of all accounts and deletes nothing.
 - **A deleted chat is deleted in every account.** Its conversation file is not touched, and the backups keep the chat list as it was.
 - **It syncs one PC only.** It does not move chats between computers.
